@@ -1,0 +1,55 @@
+services:
+    php:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        container_name: symfony_app
+        volumes:
+            - ./:/var/www/html
+        ports:
+            - "8080:80"
+        depends_on:
+            - db
+            - elasticsearch
+
+    db:
+        image: mariadb:10.11
+        container_name: symfony_db
+        restart: always
+        environment:
+            MYSQL_DATABASE: symfony-elasticsearch
+            MYSQL_USER: symfony
+            MYSQL_PASSWORD: symfony
+            MYSQL_ROOT_PASSWORD: root
+        ports:
+            - "3307:3306"
+        volumes:
+            - mysql_data:/var/lib/mysql
+
+    phpmyadmin:
+        image: phpmyadmin/phpmyadmin
+        container_name: symfony_phpmyadmin
+        environment:
+            PMA_HOST: db
+            PMA_USER: symfony
+            PMA_PASSWORD: symfony
+        ports:
+            - "8090:80"
+        depends_on:
+            - db
+
+    elasticsearch:
+        image: docker.elastic.co/elasticsearch/elasticsearch:8.15.0
+        container_name: symfony_elasticsearch
+        environment:
+            - discovery.type=single-node
+            - ES_JAVA_OPTS=-Xms512m -Xmx512m
+            - xpack.security.enabled=false
+        ports:
+            - "9200:9200"
+        volumes:
+            - es_data:/usr/share/elasticsearch/data
+
+volumes:
+    mysql_data:
+    es_data:

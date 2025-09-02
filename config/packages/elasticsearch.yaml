@@ -1,0 +1,10 @@
+parameters:
+    elasticsearch.host: '%env(ELASTICSEARCH_HOST)%'
+    elasticsearch.port: '%env(int:ELASTICSEARCH_PORT)%'
+
+services:
+    Elasticsearch\Client:
+        factory: ['Elasticsearch\ClientBuilder', 'create']
+        arguments:
+            - 
+                hosts: ['%elasticsearch.host%:%elasticsearch.port%']

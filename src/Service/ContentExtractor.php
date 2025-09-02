@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Service;
+
+use Smalot\PdfParser\Parser;
+use PhpOffice\PhpWord\IOFactory;
+use PhpOffice\PhpWord\Element\Text;
+use PhpOffice\PhpWord\Element\TextRun;
+
+class ContentExtractor
+{
+    public function extractContent(string $filePath, string $mimeType): ?string
+    {
+        return match ($mimeType) {
+            'application/pdf' => $this->extractFromPdf($filePath),
+            'text/plain' => file_get_contents($filePath),
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => $this->extractFromDocx($filePath),
+            default => null,
+        };
+    }
+
+    private function extractFromPdf(string $filePath): ?string
+    {
+        try {
+            $parser = new Parser();
+            $pdf = $parser->parseFile($filePath);
+            return $pdf->getText();
+        } catch (\Exception $e) {
+            return null;
+        }
+    }
+
+    private function extractFromDocx(string $filePath): ?string
+    {
+        try {
+            $phpWord = IOFactory::load($filePath);
+            $content = '';
+            
+            foreach ($phpWord->getSections() as $section) {
+                foreach ($section->getElements() as $element) {
+                    if ($element instanceof Text) {
+                        $content .= $element->getText() . ' ';
+                    } elseif ($element instanceof TextRun) {
+                        foreach ($element->getElements() as $textElement) {
+                            if ($textElement instanceof Text) {
+                                $content .= $textElement->getText() . ' ';
+                            }
+                        }
+                    }
+                }
+            }
+            
+            return trim($content);
+        } catch (\Exception $e) {
+            return null;
+        }
+    }
+}
