@@ -136,4 +136,30 @@ class ElasticsearchService
         
         return json_decode($response, true);
     }
+
+    // Dans src/Service/ElasticsearchService.php, ajoute cette méthode :
+
+public function test(): string
+{
+    try {
+        $curl = curl_init();
+        curl_setopt_array($curl, [
+            CURLOPT_URL => 'http://elasticsearch:9200/',
+            CURLOPT_RETURNTRANSFER => true,
+        ]);
+        
+        $response = curl_exec($curl);
+        $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+        curl_close($curl);
+        
+        if ($httpCode === 200) {
+            return "Elasticsearch connecté !";
+        } else {
+            return "Elasticsearch erreur (code: $httpCode)";
+        }
+        
+    } catch (\Exception $e) {
+        return "Erreur: " . $e->getMessage();
+    }
+}
 }
