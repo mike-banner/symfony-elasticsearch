@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Documents - {{ parent() }}{% endblock %}
+
+{% block body %}
+    <div class="mb-8">
+        <h2 class="text-3xl font-bold text-gray-900 mb-4">
+            <i class="fas fa-folder-open mr-3 text-blue-600"></i>
+            Mes Documents
+        </h2>
+    </div>
+
+    <!-- Upload Form -->
+    <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+        <h3 class="text-xl font-semibold mb-4">Uploader un document</h3>
+        
+        <form action="{{ path('documents_upload') }}" method="post" enctype="multipart/form-data">
+            <div class="mb-4">
+                <input type="file" name="document" required class="block w-full">
+            </div>
+            <div class="mb-4">
+                <select name="category" class="block w-full border rounded px-3 py-2">
+                    <option value="">-- Catégorie --</option>
+                    {% for category in categories %}
+                        <option value="{{ category.id }}">{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">
+                Uploader
+            </button>
+        </form>
+    </div>
+
+    <!-- Documents List -->
+    <div class="bg-white rounded-lg shadow-lg">
+        <div class="p-4 border-b">
+            <h3 class="text-lg font-semibold">Documents</h3>
+        </div>
+        
+        {% if documents|length > 0 %}
+            {% for document in documents %}
+                <div class="p-4 border-b flex justify-between items-center">
+                    <div>
+                        <h4 class="font-medium">{{ document.originalName }}</h4>
+                        <small class="text-gray-500">{{ document.uploadedAt|date('d/m/Y H:i') }}</small>
+                    </div>
+                    <div>
+                        <a href="{{ path('documents_download', {id: document.id}) }}" 
+                           class="bg-green-600 text-white px-3 py-1 rounded text-sm">
+                            Télécharger
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="p-8 text-center text-gray-500">
+                Aucun document
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

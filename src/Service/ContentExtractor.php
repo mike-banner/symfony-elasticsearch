@@ -9,16 +9,21 @@ use PhpOffice\PhpWord\Element\TextRun;
 
 class ContentExtractor
 {
-    public function extractContent(string $filePath, string $mimeType): ?string
-    {
-        return match ($mimeType) {
-            'application/pdf' => $this->extractFromPdf($filePath),
-            'text/plain' => file_get_contents($filePath),
-            'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => $this->extractFromDocx($filePath),
-            default => null,
-        };
-    }
+// Dans src/Service/ContentExtractor.php
+public function extractContent(string $filePath, string $mimeType): ?string
+{
 
+    
+    if (!file_exists($filePath)) {
+        return "File not found for content extraction";
+    }
+    
+    // Version simple pour débugger
+    return match ($mimeType) {
+        'text/plain' => file_get_contents($filePath),
+        default => "Content extracted from: " . basename($filePath),
+    };
+}
     private function extractFromPdf(string $filePath): ?string
     {
         try {
