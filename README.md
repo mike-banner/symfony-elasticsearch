@@ -1,63 +1,69 @@
-<p align="center"><a href="https://symfony.com" target="_blank">
-    <img src="https://symfony.com/logos/symfony_black_02.svg">
-</a></p>
+Système de gestion documentaire développé avec Symfony 6, Elasticsearch et PostgreSQL. Application web permettant l'upload, l'indexation et la recherche full-text dans les documents.
+Fonctionnalités Réalisées
 
-The [Symfony binary][1] is a must-have tool when developing Symfony applications
-on your local machine. It provides:
+Stack Technique
 
-* The best way to [create new Symfony applications][2];
-* A powerful [local web server][3] to develop your projects with support for [TLS certificates][4];
-* A tool to [check for security vulnerabilities][5];
-* Seamless integration with [Platform.sh][6].
+Backend : Symfony 6, PHP 8.2
+Base de données : PostgreSQL 15 / MariaDB 10.11
+Recherche : Elasticsearch 8.15
+Frontend : Twig, Tailwind CSS, JavaScript
+Infrastructure : Docker Compose
 
-Installation
-------------
+Installation & Usage
+bash# Cloner le projet
+git clone [repository-url]
 
-Read the installation instructions on [symfony.com][7].
+# Lancer l'environnement Docker
+docker-compose up -d
 
-Signature Verification
-----------------------
+# Initialiser Elasticsearch
+docker exec -it symfony_app php bin/console app:elasticsearch:init
 
-Symfony binaries are signed using [cosign][8], which is part of [sigstore][9].
-Signatures can be verified as follows (OS and architecture omitted for clarity):
+# Charger les données de test
+docker exec -it symfony_app php bin/console app:fixtures:load
 
-```console
-$ COSIGN_EXPERIMENTAL=1 cosign verify-blob --signature symfony-cli.sig symfony-cli
-tlog entry verified with uuid: "2b7ca2bfb7ee09114a15d60761c2a0a8c97f07cc20c02e635a92ba137a08a6de" index: 1261963
-Verified OK
-```
+# Accéder à l'application
+http://localhost:8080/documents
 
-The above uses the (currently experimental) [keyless signing][10] method.
-Alternatively, one can verify the signature by also providing the certificate:
 
-```console
-$ cosign verify-blob --cert symfony-cli.pem --signature symfony-cli.sig symfony-cli
-Verified OK
-```
+1. Architecture & Configuration
 
-Security Issues
----------------
+Configuration Docker avec Symfony, PostgreSQL, Elasticsearch et phpMyAdmin
+Structure MVC avec entités Doctrine (Document, User, Category)
+Services d'injection de dépendances avec autowiring
+Gestion des environnements et configurations
 
-If you discover a security vulnerability, please follow our [disclosure procedure][11].
+2. Gestion des Fichiers
 
-Sponsorship [<img src="https://assets.cloudsmith.media/images/cloudsmith-logo-light.svg" width="250" align="right" />](https://cloudsmith.io/)
------------
+Upload sécurisé de documents (PDF, TXT, DOC, DOCX)
+Validation des types MIME et taille de fichiers
+Stockage organisé avec noms de fichiers uniques
+Extraction automatique du contenu textuel des documents
 
-Package repository hosting is graciously provided by
-[cloudsmith](https://cloudsmith.io/). Cloudsmith is the only fully hosted,
-cloud-native, universal package management solution, that enables your
-organization to create, store and share packages in any format, to any place,
-with total confidence. We believe there’s a better way to manage software
-assets and packages, and they're making it happen!
+3. Base de Données
 
-[1]: https://symfony.com/download
-[2]: https://symfony.com/doc/current/setup.html#creating-symfony-applications
-[3]: https://symfony.com/doc/current/setup/symfony_server.html
-[4]: https://symfony.com/doc/current/setup/symfony_server.html#enabling-tls
-[5]: https://symfony.com/doc/current/setup.html#security-checker
-[6]: https://symfony.com/cloud
-[7]: https://symfony.com/download
-[8]: https://github.com/SigStore/cosign
-[9]: https://www.sigstore.dev/
-[10]: https://github.com/sigstore/cosign/blob/main/KEYLESS.md
-[11]: https://symfony.com/security
+Modélisation relationnelle avec Doctrine ORM
+Migrations automatisées de schéma
+Relations Many-to-One entre entités
+Gestion des utilisateurs et catégories
+
+4. Recherche Elasticsearch
+
+Index optimisé avec mapping personnalisé
+Recherche full-text dans le contenu des documents
+Requêtes multi-champs avec scoring
+API REST pour l'indexation et la recherche
+
+5. Interface Utilisateur
+
+Templates Twig avec design responsive (Tailwind CSS)
+Formulaires d'upload avec gestion d'erreurs
+Interface de recherche en temps réel
+Messages flash et retours utilisateur
+
+6. Services Métier
+
+DocumentUploadService : gestion complète de l'upload
+ContentExtractor : extraction de texte (PDF, Word)
+ElasticsearchService : indexation et recherche
+Gestion des erreurs et rollback automatique
